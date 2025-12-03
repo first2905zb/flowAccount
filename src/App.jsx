@@ -1,8 +1,44 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./styles.css";
 
 export default function App() {
-  const [products, setProducts] = useState([]);
+  // Mock data เริ่มต้น
+  const initialProducts = [
+    {
+      id: 1,
+      sku: "FOOD001",
+      name: "ข้าวผัด",
+      category: "อาหาร",
+      price: 45.0,
+      stock: 20,
+    },
+    {
+      id: 2,
+      sku: "DRINK001",
+      name: "น้ำส้ม",
+      category: "เครื่องดื่ม",
+      price: 25.0,
+      stock: 50,
+    },
+    {
+      id: 3,
+      sku: "USE001",
+      name: "สบู่",
+      category: "ของใช้",
+      price: 35.0,
+      stock: 0,
+    },
+    {
+      id: 4,
+      sku: "CLOTH001",
+      name: "เสื้อยืด",
+      category: "เสื้อผ้า",
+      price: 299.0,
+      stock: 5,
+    },
+  ];
+
+  const [products, setProducts] = useState(initialProducts);
   const [newProduct, setNewProduct] = useState({
     name: "",
     sku: "",
@@ -10,84 +46,40 @@ export default function App() {
     stock: "",
     category: "อาหาร",
   });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const backendUrl = "http://localhost:3000";
-
-  // ดึงสินค้าจาก backend
-  useEffect(() => {
-    fetch(`${backendUrl}/api/products`)
-      .then((res) => res.json())
-      .then((data) => {
-        setProducts(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError("ไม่สามารถโหลดสินค้าจาก server");
-        setLoading(false);
-      });
-  }, []);
 
   // เพิ่มสินค้าใหม่
   const addProduct = () => {
-    fetch(`${backendUrl}/api/products`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: newProduct.name,
-        sku: newProduct.sku,
+    const newId = Math.max(...products.map((p) => p.id)) + 1;
+    setProducts([
+      ...products,
+      {
+        ...newProduct,
+        id: newId,
         price: Number(newProduct.price),
         stock: Number(newProduct.stock),
-        category: newProduct.category,
-      }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.errors ? data.errors.join(", ") : "Error");
-        }
-        return res.json();
-      })
-      .then((data) => {
-        setProducts([...products, data]);
-        setNewProduct({
-          name: "",
-          sku: "",
-          price: "",
-          stock: "",
-          category: "อาหาร",
-        });
-      })
-      .catch((err) => alert("เพิ่มสินค้าไม่สำเร็จ: " + err.message));
+      },
+    ]);
+    setNewProduct({
+      name: "",
+      sku: "",
+      price: "",
+      stock: "",
+      category: "อาหาร",
+    });
   };
 
-  // ขายสินค้า (ตัดสต็อก 1 ชิ้น)
+  // ขายสินค้า
   const sellProduct = (id) => {
-    fetch(`${backendUrl}/api/products/sell`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: id, quantity: 1 }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.error || "Error");
-        }
-        return res.json();
-      })
-      .then((updated) => {
-        setProducts(products.map((p) => (p.id === updated.id ? updated : p)));
-      })
-      .catch((err) => alert("ขายสินค้าไม่สำเร็จ: " + err.message));
+    setProducts(
+      products.map((p) =>
+        p.id === id && p.stock > 0 ? { ...p, stock: p.stock - 1 } : p
+      )
+    );
   };
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
 
   return (
     <div className="container">
-      <h1>ระบบจัดการสินค้า</h1>
+      <h1>ระบบจัดการสินค้า (Mock Data)</h1>
 
       <table className="product-table">
         <thead>
@@ -95,7 +87,7 @@ export default function App() {
             <th>SKU</th>
             <th>ชื่อสินค้า</th>
             <th>หมวดหมู่</th>
-            <th>ราคา</th>
+            <th>ราคา (฿)</th>
             <th>สต็อก</th>
             <th>Action</th>
           </tr>
@@ -112,6 +104,7 @@ export default function App() {
               </td>
               <td>
                 <button
+                  className="btn"
                   disabled={p.stock <= 0}
                   onClick={() => sellProduct(p.id)}
                 >
@@ -166,7 +159,9 @@ export default function App() {
           <option>ของใช้</option>
           <option>เสื้อผ้า</option>
         </select>
-        <button onClick={addProduct}>เพิ่มสินค้า</button>
+        <button className="btn add-btn" onClick={addProduct}>
+          เพิ่มสินค้า
+        </button>
       </div>
     </div>
   );
