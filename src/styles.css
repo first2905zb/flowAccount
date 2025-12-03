@@ -1,0 +1,36 @@
+.container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.product-table th,
+.product-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+.product-table th {
+  background-color: #8fdda3;
+}
+
+.out-of-stock {
+  background-color: #ffcccc;
+}
+
+.low-stock {
+  color: red;
+  font-weight: bold;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
